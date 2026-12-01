@@ -141,7 +141,7 @@ input:focus,textarea:focus{outline:none;border-color:#C9A227!important;box-shado
     <div class="card"><span class="label">المحافظة</span><div class="chips" data-field="governorate"><div class="chip on">القاهرة</div><div class="chip">الجيزة</div><div class="chip">العبور</div><div class="chip">الإسكندرية</div><div class="chip">المنيا</div></div></div>
     <div class="card"><span class="label" id="l-loc">منطقة الوحدة</span><input id="f-location" placeholder="مثال: التجمع الخامس"></div>
     <div class="card" id="c-walls" style="display:none"><span class="label">عدد الحيطان / الأسطح المطلوبة</span><input id="f-walls" type="number" inputmode="numeric" placeholder="مثال: 3" style="direction:ltr;text-align:center;font-size:18px;font-weight:800"><span class="label" style="margin-top:12px">مقاس كل حيط (الطول × الارتفاع بالمتر)</span><textarea id="f-dims" rows="4" placeholder="مثال:&#10;حيط ١: ٨ × ٣٫٥&#10;حيط ٢: ١٢ × ٤"></textarea></div><div class="card" id="c-state"><span class="label">حالة الوحدة الحالية</span><div class="chips" data-field="unit_state"><div class="chip on">على الطوب الأحمر</div><div class="chip">نصف تشطيب</div><div class="chip">تجديد قديم</div></div></div>
-    <button class="btn btn-navy" onclick="history.back()">التالي</button>
+    <button class="btn btn-navy" onclick="nextStep(2)">التالي</button>
   </div>
   <div id="step2" style="display:none">
     <div class="card" id="c-finish"><span class="label">مستوى التشطيب المطلوب</span><div class="chips" data-field="finish_level"><div class="chip">نص تشطيب</div><div class="chip on">سوبر لوكس</div><div class="chip">ألترا لوكس</div><div class="chip">مش متأكد</div></div></div>
