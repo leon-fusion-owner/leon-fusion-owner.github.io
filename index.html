@@ -450,11 +450,13 @@ function renderOwner(){
     else review++;
   });
   document.getElementById('ow-stats').innerHTML =
-    statBox(fresh,'طلب جديد','#fdf6e3','#C9A227','#8a6d1a') +
-    statBox(review,'قيد التسعير','#fff','#e8e2d8','#6b6259') +
-    statBox(done,'تم الرد','#fff','#e8e2d8','#6b6259');
+    statBox(fresh,'طلب جديد','#fdf6e3','#C9A227','#8a6d1a','fresh') +
+    statBox(review,'قيد التسعير','#fff','#e8e2d8','#6b6259','review') +
+    statBox(done,'تم الرد','#fff','#e8e2d8','#6b6259','done');
   var html='';
   OW_REQS.forEach(function(r,i){
+    var cat = r.status==='تم التسعير'?'done':(r.status==='قيد المراجعة'?'fresh':'review');
+    if(OW_FILTER!=='all'&&OW_FILTER!==cat) return;
     var chip = r.status==='تم التسعير'
       ? '<span style="font-size:10px;font-weight:700;background:#16294B;color:#E9C464;border-radius:10px;padding:2px 8px">تم الرد</span>'
       : '<span style="font-size:10px;font-weight:700;background:#C9A227;color:#16294B;border-radius:10px;padding:2px 8px">جديد</span>';
@@ -464,11 +466,14 @@ function renderOwner(){
       + (r.price ? '<div style="font-size:11px;color:#2e7d32;margin-top:2px;font-weight:600">'+esc(r.price)+'</div>' : '')
       + '</div>';
   });
-  if(!OW_REQS.length) html = '<div class="note">لا توجد طلبات بعد.</div>';
+  if(!html) html = '<div class="note">'+(OW_FILTER==='all'?'لا توجد طلبات بعد.':'لا توجد طلبات في هذه الحالة. اضغط على المربع تاني لعرض الكل.')+'</div>';
   document.getElementById('ow-list').innerHTML = html;
 }
-function statBox(n,label,bg,border,fg){
-  return '<div style="flex:1;background:'+bg+';border:1.5px solid '+border+';border-radius:12px;padding:8px;text-align:center">'
+var OW_FILTER='all';
+function owFilter(k){OW_FILTER=(OW_FILTER===k?'all':k);renderOwner();}
+function statBox(n,label,bg,border,fg,key){
+  var on=OW_FILTER===key;
+  return '<div onclick="owFilter(\''+key+'\')" style="flex:1;cursor:pointer;background:'+bg+';border:1.5px solid '+(on?'#16294B':border)+';border-radius:12px;padding:8px;text-align:center;box-shadow:'+(on?'0 0 0 1.5px #16294B inset':'none')+'">'
     + '<div style="font-size:16px;font-weight:700;color:#16294B">'+n+'</div>'
     + '<div style="font-size:10px;font-weight:600;color:'+fg+'">'+label+'</div></div>';
 }
