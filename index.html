@@ -256,6 +256,7 @@ html[dir=ltr] #f-phone{direction:ltr;text-align:left}
     <div class="note" style="text-align:right;margin-bottom:6px">اكتب مفتاح المهندس. الجهاز بيفتكر جلسة الدخول مش المفتاح نفسه، وتقدر تخرج منها في أي وقت.</div>
     <div class="field"><input id="ow-key" type="password" placeholder="مفتاح المهندس" style="direction:ltr;text-align:left"></div>
     <button class="btn btn-navy" onclick="ownerLogin()">دخول</button>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#6b6259;cursor:pointer"><input type="checkbox" id="ow-remember" checked style="width:18px;height:18px;accent-color:#1b2a4a;flex:none"> خلّيني مسجّل الدخول على الجهاز ده (٩٠ يوم)</label>
     <div class="err" id="ow-err"></div>
   </div>
   <button class="btn btn-ghost" onclick="go('v-home')">رجوع</button>
@@ -448,7 +449,8 @@ function ownerLogin(){
   var k=document.getElementById('ow-key').value.trim();
   if(!k){showErr('ow-err','اكتب مفتاح الدخول');return;}
   hideErr('ow-err');
-  owPost({action:'login',key:k}).then(function(res){
+  var rm=document.getElementById('ow-remember');
+  owPost({action:'login',key:k,remember:!!(rm&&rm.checked)}).then(function(res){
     document.getElementById('ow-key').value='';
     if(res&&res.ok&&res.session){OW_SESSION=res.session;try{localStorage.setItem('lf_os',res.session);}catch(e){}loadOwner(true);}
     else{showErr('ow-err',(res&&res.err&&res.err!=='setup'&&res.err!=='unknown')?res.err:'مفتاح غير صحيح');}
