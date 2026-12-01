@@ -1,4 +1,23 @@
-const CACHE = 'lf-owner-v5';
+/* push notifications (FCM). Wrapped so a failure here can never break the app shell. */
+try{
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  firebase.initializeApp({apiKey:'AIzaSyC8mGXoxIeSAQ0dxrlfnoHS2gioWJ8hPDI',authDomain:'leon-fusion-push.firebaseapp.com',projectId:'leon-fusion-push',messagingSenderId:'83328725301',appId:'1:83328725301:web:fa96a0b03e18c7ee11dc7c'});
+  var __lfm=firebase.messaging();
+  __lfm.onBackgroundMessage(function(p){
+    var d=(p&&p.data)||{};
+    return self.registration.showNotification(d.title||'ليون فيوجن',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:'lf-req',renotify:true,dir:'rtl',lang:'ar',data:{url:d.url||'./'}});
+  });
+}catch(err){}
+self.addEventListener('notificationclick',function(e){
+  e.notification.close();
+  var u=(e.notification.data&&e.notification.data.url)||'./';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){
+    for(var i=0;i<cs.length;i++){if(cs[i].url.indexOf(self.location.origin)===0&&'focus' in cs[i])return cs[i].focus();}
+    return self.clients.openWindow(u);
+  }));
+});
+
+const CACHE = 'lf-owner-v6';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
