@@ -445,8 +445,9 @@ function changeKey(){
 function renderOwner(){
   var fresh=0, review=0, done=0;
   OW_REQS.forEach(function(r){
-    if(r.status==='تم التسعير')done++;
-    else if(r.status==='قيد المراجعة')fresh++;
+    var st=String(r.status||'').trim();
+    if(st==='تم التسعير')done++;
+    else if(st==='قيد المراجعة')fresh++;
     else review++;
   });
   document.getElementById('ow-stats').innerHTML =
@@ -455,7 +456,7 @@ function renderOwner(){
     statBox(done,'تم الرد','#fff','#e8e2d8','#6b6259','done');
   var html='';
   OW_REQS.forEach(function(r,i){
-    var cat = r.status==='تم التسعير'?'done':(r.status==='قيد المراجعة'?'fresh':'review');
+    var st=String(r.status||'').trim();var cat = st==='تم التسعير'?'done':(st==='قيد المراجعة'?'fresh':'review');
     if(OW_FILTER!=='all'&&OW_FILTER!==cat) return;
     var chip = r.status==='تم التسعير'
       ? '<span style="font-size:10px;font-weight:700;background:#16294B;color:#E9C464;border-radius:10px;padding:2px 8px">تم الرد</span>'
