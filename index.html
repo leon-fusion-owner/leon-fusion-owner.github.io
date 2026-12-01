@@ -267,6 +267,11 @@ html[dir=ltr] #f-phone{direction:ltr;text-align:left}
     <button class="btn btn-ghost" style="width:auto;padding:8px 16px;font-size:12px" onclick="loadOwner()">تحديث</button>
   </div>
   <div class="err" id="ow-weak" style="display:none;margin:8px 0">مفتاح الدخول الحالي ضعيف (أقل من ٨). غيّره من الكارت اللي تحت الأول، وبعدها هتشوف الطلبات.</div>
+  <div id="push-card" class="card" style="display:none;margin:10px 0;padding:12px 14px;flex-direction:column;gap:8px">
+    <div style="font-weight:700;font-size:13.5px">🔔 إشعارات الطلبات الجديدة</div>
+    <div id="push-st" style="font-size:12px;color:#6b6259">الإشعارات مش مفعّلة على الموبايل ده.</div>
+    <div style="display:flex;gap:8px"><button class="btn btn-navy" id="push-on" style="padding:10px;font-size:13px" onclick="enablePush()">تفعيل الإشعارات</button><button class="btn btn-ghost" id="push-test" style="padding:10px;font-size:13px;display:none" onclick="testPush()">جرّب إشعار</button></div>
+  </div>
   <div id="ow-stats" style="display:flex;gap:8px;margin:10px 0"></div>
   <div id="ow-list"></div>
   <button class="btn btn-ghost" onclick="go('v-home')">رجوع</button>
@@ -449,6 +454,50 @@ function ownerLogin(){
     else{showErr('ow-err',(res&&res.err&&res.err!=='setup'&&res.err!=='unknown')?res.err:'مفتاح غير صحيح');}
   }).catch(function(){showErr('ow-err','مشكلة في الاتصال، جرب تاني');});
 }
+
+/* ---- push notifications (owner only) ---- */
+var PUSH_VAPID='BPuuXDdHOeYT1voVt7HffjgQVK0j93tq5ubgzBI1Xec4oFgiJRHX03vcwdtCPaADQ0F6bD40-6kiaZbQofdE8wY';
+var PUSH_CFG={apiKey:'AIzaSyC8mGXoxIeSAQ0dxrlfnoHS2gioWJ8hPDI',authDomain:'leon-fusion-push.firebaseapp.com',projectId:'leon-fusion-push',messagingSenderId:'83328725301',appId:'1:83328725301:web:fa96a0b03e18c7ee11dc7c'};
+function pushLoad(){
+  return new Promise(function(res,rej){
+    if(window.firebase&&firebase.messaging){res();return;}
+    var base='https://www.gstatic.com/firebasejs/10.12.2/';
+    var a=document.createElement('script');a.src=base+'firebase-app-compat.js';
+    a.onload=function(){var b=document.createElement('script');b.src=base+'firebase-messaging-compat.js';b.onload=function(){res();};b.onerror=rej;document.head.appendChild(b);};
+    a.onerror=rej;document.head.appendChild(a);
+  });
+}
+function pushSt(t){var e=document.getElementById('push-st');if(e)e.textContent=t;}
+function pushSupported(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);}
+function pushInit(){
+  var c=document.getElementById('push-card');if(!c)return;
+  c.style.display='flex';
+  if(!pushSupported()){pushSt('المتصفح ده مش بيدعم الإشعارات. على الآيفون ضيف التطبيق للشاشة الرئيسية الأول (مشاركة ثم إضافة إلى الشاشة الرئيسية).');document.getElementById('push-on').style.display='none';return;}
+  if(Notification.permission==='denied'){pushSt('الإشعارات متقفلة من إعدادات الموبايل لهذا التطبيق. افتح إعدادات الموقع/التطبيق وفعّلها.');return;}
+  if(Notification.permission==='granted'){enablePush(true);}
+}
+function enablePush(silent){
+  if(!OW_SESSION)return;
+  pushSt('بنفعّل الإشعارات…');
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){pushSt('لازم تضغط "سماح" عشان الإشعارات تشتغل.');return null;}
+    return pushLoad().then(function(){
+      if(!firebase.apps.length)firebase.initializeApp(PUSH_CFG);
+      return navigator.serviceWorker.ready;
+    }).then(function(reg){
+      return firebase.messaging().getToken({vapidKey:PUSH_VAPID,serviceWorkerRegistration:reg});
+    }).then(function(tok){
+      if(!tok){pushSt('معرفناش نجيب مفتاح الإشعارات. جرب تاني.');return;}
+      return owPost({action:'push_sub',s:OW_SESSION,t:tok}).then(function(r){
+        if(r&&r.ok){pushSt('الإشعارات شغالة على الموبايل ده ✅');document.getElementById('push-on').style.display='none';document.getElementById('push-test').style.display='';}
+        else{pushSt('فشل تسجيل الإشعارات. جرب تاني.');}
+      });
+    });
+  }).catch(function(e){pushSt('مشكلة في تفعيل الإشعارات: '+(e&&e.code?e.code:'جرب تاني'));});
+}
+function testPush(){
+  owPost({action:'push_test',s:OW_SESSION}).then(function(r){pushSt(r&&r.ok?'اتبعت إشعار تجريبي، لو ماظهرش خلال ثواني افتح الإعدادات.':'مفيش جهاز مسجل. اضغط تفعيل الإشعارات.');}).catch(function(){pushSt('مشكلة في الاتصال.');});
+}
 function loadOwner(first){
   owPost({action:'list',s:OW_SESSION}).then(function(res){
     var wk=document.getElementById('ow-weak');
@@ -458,6 +507,7 @@ function loadOwner(first){
     OW_REQS=res.requests||[];
     renderOwner();
     go('v-owner');
+    try{pushInit();}catch(e){}
   }).catch(function(){if(first)showErr('ow-err','مشكلة في الاتصال، جرب تاني');});
 }
 function changeKey(){
