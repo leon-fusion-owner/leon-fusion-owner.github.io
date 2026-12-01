@@ -556,7 +556,7 @@ function lfWalk(map){
     var p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))return NodeFilter.FILTER_REJECT;
     return NodeFilter.FILTER_ACCEPT;}});
   var nodes=[],n;while((n=w.nextNode()))nodes.push(n);
-  nodes.forEach(function(nd){var t=nd.nodeValue.trim();var r=map[t];if(r!==undefined)nd.nodeValue=nd.nodeValue.replace(t,r);});
+  nodes.forEach(function(nd){var t=nd.nodeValue.replace(/\s+/g,' ').trim();var r=map[t];if(r!==undefined)nd.nodeValue=r;});
   document.querySelectorAll('[placeholder]').forEach(function(el){var p=el.getAttribute('placeholder');if(p&&map[p])el.setAttribute('placeholder',map[p]);});
 }
 var LF_BUSY=false,LF_SCHED=false;
