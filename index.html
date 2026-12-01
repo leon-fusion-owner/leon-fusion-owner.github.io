@@ -72,6 +72,32 @@ input:focus,textarea:focus{outline:none;border-color:#C9A227!important;box-shado
 .view.on{animation:lfin .18s ease-out}
 @keyframes lfin{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+/* smaller, elegant type scale */
+h1{font-size:16.5px!important;line-height:1.55}
+h2{font-size:13.5px!important}
+.btn{font-size:13px;padding:12px}
+.label{font-size:11px;margin-bottom:7px}
+input,textarea{font-size:12.5px;padding:10px 12px}
+.chip{font-size:11.5px;padding:6px 13px}
+.note{font-size:10.5px}
+.muted{font-size:11px}
+.svcrow b{font-size:12px}
+.svcrow span{font-size:10.5px}
+.appbar .t1{font-size:13px}
+.appbar .t2{font-size:9.5px}
+#req-id{font-size:20px!important}
+#tr-price{font-size:17px!important}
+#owd-body{line-height:1.9;font-size:12px!important}
+.err{font-size:11px}
+#splash .nm{font-size:17px}
+/* language toggle */
+#lang-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:4px 10px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;margin-inline-start:auto}
+/* LTR */
+html[dir=ltr] body{direction:ltr}
+html[dir=ltr] input,html[dir=ltr] textarea{text-align:left}
+html[dir=ltr] #f-area{text-align:center}
+html[dir=ltr] #f-phone{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
@@ -100,6 +126,7 @@ input:focus,textarea:focus{outline:none;border-color:#C9A227!important;box-shado
 <div class="appbar">
   <img src="LOGO_SRC" alt="Leon Fusion">
   <div><div class="t1">Leon Fusion</div><div class="t2">لوحة المهندس — طلبات التسعيرة</div></div>
+  <button id="lang-btn" onclick="lfToggle()">EN</button>
 </div>
 
 <div class="view on" id="v-home">
@@ -137,16 +164,16 @@ input:focus,textarea:focus{outline:none;border-color:#C9A227!important;box-shado
   <div id="step1">
     <div class="note" id="na-note" style="display:none;margin:0 0 10px">المشاريع دي بتتسعّر يدوي من المهندس بعد مراجعة التفاصيل، مفيش سعر تلقائي.</div>
     <div class="card" id="c-area"><span class="label" id="l-area">المساحة بالمتر المربع</span><input id="f-area" type="number" inputmode="numeric" placeholder="مثال: 120" style="direction:ltr;text-align:center;font-size:20px;font-weight:800"></div>
-    <div class="card"><span class="label">نوع الوحدة</span><div class="chips" data-field="unit_type"><div class="chip on">شقة</div><div class="chip">فيلا</div><div class="chip">دوبلكس</div><div class="chip">محل / مكتب</div><div class="chip">جامعة</div><div class="chip">جدارية</div><div class="chip">واجهة مبنى</div></div></div>
-    <div class="card"><span class="label">المحافظة</span><div class="chips" data-field="governorate"><div class="chip on">القاهرة</div><div class="chip">الجيزة</div><div class="chip">العبور</div><div class="chip">الإسكندرية</div><div class="chip">المنيا</div></div></div>
+    <div class="card"><span class="label">نوع الوحدة</span><div class="chips" data-field="unit_type"><div class="chip on" data-v="شقة">شقة</div><div class="chip" data-v="فيلا">فيلا</div><div class="chip" data-v="دوبلكس">دوبلكس</div><div class="chip" data-v="محل / مكتب">محل / مكتب</div><div class="chip" data-v="جامعة">جامعة</div><div class="chip" data-v="جدارية">جدارية</div><div class="chip" data-v="واجهة مبنى">واجهة مبنى</div></div></div>
+    <div class="card"><span class="label">المحافظة</span><div class="chips" data-field="governorate"><div class="chip on" data-v="القاهرة">القاهرة</div><div class="chip" data-v="الجيزة">الجيزة</div><div class="chip" data-v="العبور">العبور</div><div class="chip" data-v="الإسكندرية">الإسكندرية</div><div class="chip" data-v="المنيا">المنيا</div></div></div>
     <div class="card"><span class="label" id="l-loc">منطقة الوحدة</span><input id="f-location" placeholder="مثال: التجمع الخامس"></div>
-    <div class="card" id="c-walls" style="display:none"><span class="label">عدد الحيطان / الأسطح المطلوبة</span><input id="f-walls" type="number" inputmode="numeric" placeholder="مثال: 3" style="direction:ltr;text-align:center;font-size:18px;font-weight:800"><span class="label" style="margin-top:12px">مقاس كل حيط (الطول × الارتفاع بالمتر)</span><textarea id="f-dims" rows="4" placeholder="مثال:&#10;حيط ١: ٨ × ٣٫٥&#10;حيط ٢: ١٢ × ٤"></textarea></div><div class="card" id="c-state"><span class="label">حالة الوحدة الحالية</span><div class="chips" data-field="unit_state"><div class="chip on">على الطوب الأحمر</div><div class="chip">نصف تشطيب</div><div class="chip">تجديد قديم</div></div></div>
+    <div class="card" id="c-walls" style="display:none"><span class="label">عدد الحيطان / الأسطح المطلوبة</span><input id="f-walls" type="number" inputmode="numeric" placeholder="مثال: 3" style="direction:ltr;text-align:center;font-size:18px;font-weight:800"><span class="label" style="margin-top:12px">مقاس كل حيط (الطول × الارتفاع بالمتر)</span><textarea id="f-dims" rows="4" placeholder="مثال:&#10;حيط ١: ٨ × ٣٫٥&#10;حيط ٢: ١٢ × ٤"></textarea></div><div class="card" id="c-state"><span class="label">حالة الوحدة الحالية</span><div class="chips" data-field="unit_state"><div class="chip on" data-v="على الطوب الأحمر">على الطوب الأحمر</div><div class="chip" data-v="نصف تشطيب">نصف تشطيب</div><div class="chip" data-v="تجديد قديم">تجديد قديم</div></div></div>
     <button class="btn btn-navy" onclick="nextStep(2)">التالي</button>
   </div>
   <div id="step2" style="display:none">
-    <div class="card" id="c-finish"><span class="label">مستوى التشطيب المطلوب</span><div class="chips" data-field="finish_level"><div class="chip">نص تشطيب</div><div class="chip on">سوبر لوكس</div><div class="chip">ألترا لوكس</div><div class="chip">مش متأكد</div></div></div>
-    <div class="card" id="c-rooms"><span class="label">عدد الغرف</span><div class="chips" data-field="rooms"><div class="chip">١</div><div class="chip">٢</div><div class="chip on">٣</div><div class="chip">٤+</div></div></div>
-    <div class="card" id="c-baths"><span class="label">عدد الحمامات</span><div class="chips" data-field="baths"><div class="chip">١</div><div class="chip on">٢</div><div class="chip">٣+</div></div></div>
+    <div class="card" id="c-finish"><span class="label">مستوى التشطيب المطلوب</span><div class="chips" data-field="finish_level"><div class="chip" data-v="نص تشطيب">نص تشطيب</div><div class="chip on" data-v="سوبر لوكس">سوبر لوكس</div><div class="chip" data-v="ألترا لوكس">ألترا لوكس</div><div class="chip" data-v="مش متأكد">مش متأكد</div></div></div>
+    <div class="card" id="c-rooms"><span class="label">عدد الغرف</span><div class="chips" data-field="rooms"><div class="chip" data-v="١">١</div><div class="chip" data-v="٢">٢</div><div class="chip on" data-v="٣">٣</div><div class="chip" data-v="٤+">٤+</div></div></div>
+    <div class="card" id="c-baths"><span class="label">عدد الحمامات</span><div class="chips" data-field="baths"><div class="chip" data-v="١">١</div><div class="chip on" data-v="٢">٢</div><div class="chip" data-v="٣+">٣+</div></div></div>
     <div class="card"><span class="label" id="l-notes">تفاصيل إضافية عن الوحدة (اختياري)</span><textarea id="f-notes" rows="3" placeholder="مثال: الدور التالت، فيه بلكونتين، عايز جبس بورد في الرسيبشن"></textarea></div>
     <div style="display:flex;gap:8px"><button class="btn btn-ghost" style="flex:1" onclick="history.back()">رجوع</button><button class="btn btn-navy" style="flex:1" onclick="nextStep(3)">التالي</button></div>
   </div>
@@ -294,7 +321,7 @@ window.addEventListener('popstate',function(e){var st=(e&&e.state)||{};var v=st.
 try{history.replaceState({v:'v-owner-login',s:1},'');}catch(e){}
 
 document.querySelectorAll('.chips').forEach(function(g){g.addEventListener('click',function(e){if(e.target.classList.contains('chip')){g.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});e.target.classList.add('on');}});});
-function val(field){var c=document.querySelector('.chips[data-field="'+field+'"] .chip.on');return c?c.textContent.trim():'';}
+function val(field){var c=document.querySelector('.chips[data-field="'+field+'"] .chip.on');return c?(c.getAttribute('data-v')||c.textContent.trim()):'';}
 var NONAPT=['جامعة','جدارية','واجهة مبنى'];
 function curType(){return val('unit_type');}
 function isNonApt(){return NONAPT.indexOf(curType())>-1;}
@@ -331,7 +358,7 @@ function sendRequest(){
       if(res.token){TRACK_TOKEN=res.token;try{localStorage.setItem('lf_t',res.token);}catch(e){}
         var lc=document.getElementById('req-link-card');if(lc)lc.style.display='block';
         var le=document.getElementById('req-link');if(le)le.textContent=res.link||('https://leon-fusion-egypt.github.io/app/#t='+res.token);}
-      document.getElementById('req-summary').textContent=(chosenService?chosenService+' — ':'')+data.unit_type+' '+data.area+' م² — '+data.governorate+' ('+data.location+')'+(isNonApt()?' — تسعير يدوي':' — '+data.finish_level+' — '+data.rooms+' غرف، '+data.baths+' حمام — '+data.unit_state)+' — الاسم: '+data.name;
+      var sm=[chosenService||'',lfT(data.unit_type),data.area+(LF_LANG==='en'?' m²':' م²'),data.governorate+' ('+data.location+')'].filter(Boolean).join(' — ');sm += isNonApt()? ' — '+lfT('تسعير يدوي') : ' — '+lfT(data.finish_level)+' — '+data.rooms+(LF_LANG==='en'?' rooms, ':' غرف، ')+data.baths+(LF_LANG==='en'?' baths — ':' حمام — ')+lfT(data.unit_state);sm += (LF_LANG==='en'?' — Name: ':' — الاسم: ')+data.name;document.getElementById('req-summary').textContent=sm;
       try{var h=JSON.parse(localStorage.getItem('lf_reqs')||'[]');h.push({id:res.id,phone:phone});localStorage.setItem('lf_reqs',JSON.stringify(h));}catch(e){}
       go('v-success');
     }else{showErr('form-err','حصلت مشكلة في الإرسال. جرب تاني أو كلمنا واتساب.');}
@@ -357,7 +384,7 @@ function track(tok){
       var st=byId('tr-status');if(st){st.textContent=res.status;st.className='statuschip'+(res.status==='تم التسعير'?' done':'');}
       var pc=byId('tr-price-card');
       if(pc){if(res.status==='تم التسعير'&&res.price){pc.style.display='block';var pr=byId('tr-price');if(pr)pr.textContent=res.price;var nt=byId('tr-note');if(nt)nt.textContent=res.note||'';}else{pc.style.display='none';}}
-      document.getElementById('tr-wa').href=WA+'?text='+encodeURIComponent('أهلاً، معايا استفسار عن طلبي، رقم دوري '+res.id);
+      document.getElementById('tr-wa').href=WA+'?text='+encodeURIComponent(lfT('أهلاً، معايا استفسار عن طلبي، رقم دوري ')+res.id);
     }else{
       document.getElementById('track-result').style.display='none';
       showErr('track-err','الرابط ده مش صحيح أو مش بتاع طلب. اطلب الرابط من المهندس على واتساب.');
@@ -517,6 +544,39 @@ function sendPrice(){
 var _go=go;go=function(id){if(!/^v-owner/.test(id)){id=OW_SESSION?'v-owner':'v-owner-login';}_go(id);};try{openOwner();}catch(e){}
 </script>
 
+<script>
+/* i18n */
+var LF_LANG='ar';try{LF_LANG=localStorage.getItem('lf_lang')||'ar';}catch(e){}
+var I18N={"Leon Fusion Design & Decor — خدمة العملاء متاحة ٢٤ ساعة": "Leon Fusion Design & Decor — customer service 24/7", "ألترا لوكس": "Ultra lux", "ابعت التسعيرة للعميل": "Send quote to client", "ابعت الرسالة": "Send message", "ابعت الطلب": "Send request", "ابعت مساحة وتفاصيل وحدتك في دقيقة، والمهندس حمادة أشرف يحسب التكلفة بنفسه ويرد عليك شخصيًا": "Send your unit's area and details in a minute; Eng. Hamada Ashraf prices it himself and replies to you personally", "اتبعتت التسعيرة — العميل هيشوفها في صفحة متابعة الطلب.": "Quote sent — the client will see it on the request tracking page.", "اتصال تليفون": "Phone call", "اتصل": "Call", "اطلب التسعيرة": "Get a quote", "اطلب تسعيرة تشطيب": "Get a finishing quote", "اطلب تسعيرة تشطيب وحدتك": "Get a finishing quote for your unit", "اطلب رابط تسعيرتك": "Ask for your quote link", "افتح": "Open", "اكتب مفتاح المهندس. الجهاز بيفتكر جلسة الدخول مش المفتاح نفسه، وتقدر تخرج منها في أي وقت.": "Enter the engineer key. The device remembers the sign-in session, not the key itself, and you can sign out anytime.", "الإسكندرية": "Alexandria", "الاسم": "Name", "التالي": "Next", "التسعيرة من المهندس حمادة": "Quote from Eng. Hamada", "التسعيرة هتظهر على الرابط ده بس. متبعتوش لحد.": "The quote will appear only on this link. Don't share it.", "التطبيق مجاني بالكامل ومتاح ٢٤ ساعة": "The app is completely free, available 24/7", "التكلفة اللي هتبعتها للعميل": "The price you will send to the client", "الجيزة": "Giza", "الخصوصية: بياناتك (الاسم والرقم وتفاصيل الوحدة) بتتبعت لشركة Leon Fusion بس عشان نرد عليك بالتسعيرة، وبتتخزن على خدمات Google اللي بنستقبل بيها الطلبات، ومش بنشاركها مع أي جهة تانية. السعر بيظهر ليك أنت بس من رابطك الخاص، والتطبيق بيحفظ الرابط ده على جهازك عشان تتابع طلبك.": "Privacy: your data (name, number and unit details) is sent to Leon Fusion only so we can reply with your quote. It is stored on the Google services we use to receive requests and never shared with anyone else. The price is visible only to you via your private link, and the app saves that link on your device so you can track your request.", "الرئيسية": "Home", "العبور": "El Obour", "العميل بيشوف سعره من الرابط ده بس. رقم الموبايل لوحده مش بيوصل لأي سعر.": "The client sees their price only via this link. The phone number alone reveals no price.", "القاهرة": "Cairo", "المحافظة": "Governorate", "المساحة بالمتر المربع": "Area in square meters", "المشاريع دي بتتسعّر يدوي من المهندس بعد مراجعة التفاصيل، مفيش سعر تلقائي.": "These projects are priced manually by the engineer after reviewing the details; there is no automatic price.", "المنيا": "Minya", "المهندس حمادة بيراجع تفاصيل وحدتك وبيحسب التكلفة بنفسه،": "Eng. Hamada reviews your unit details and prices it himself,", "انسخ الرابط": "Copy link", "بيانات الوحدة — خطوة ١ من ٣": "Unit details — step 1 of 3", "بيوصل طلبك بالتفاصيل للمهندس حمادة أشرف مباشرة،": "Your request goes directly to Eng. Hamada Ashraf,", "تابع حالة طلبك": "Track your request", "تابع طلبك": "Track", "تجديد قديم": "Renovation", "تحديث": "Refresh", "تسجيل خروج من الجهاز ده": "Sign out of this device", "تسعيرتك بتظهر على رابط خاص بيك انت لوحدك، والمهندس حمادة بيبعتهولك على واتساب.": "Your quote appears on a private link for you alone; Eng. Hamada sends it to you on WhatsApp.", "تشطيب الأماكن العامة": "Public spaces finishing", "تشطيب كامل على المفتاح": "Full turnkey finishing", "تصميم داخلي وخارجي": "Interior & exterior design", "تصميم وتشطيب وديكور": "Design, finishing & decor", "تصميم يناسب ذوقك وميزانيتك": "Design that fits your taste and budget", "تغيير مفتاح الدخول (٨ حروف أو أرقام على الأقل)": "Change access key (at least 8 letters or digits)", "تفاصيل إضافية عن الوحدة (اختياري)": "Extra details about the unit (optional)", "تفاصيل الطلب": "Request details", "تقدر تتابع حالة طلبك في أي وقت برقم موبايلك.": "You can track your request anytime with your mobile number.", "تم استلام طلبك بنجاح": "Your request was received", "تواصل معانا": "Contact us", "تواصل معانا — متاحين ٢٤ ساعة": "Contact us — available 24/7", "جامعات، مستشفيات، شركات": "Universities, hospitals, companies", "جامعة": "University", "جداريات فنية": "Artistic murals", "جدارية": "Mural", "حالة الطلب": "Request status", "حالة الوحدة الحالية": "Current unit state", "خدماتنا": "Our services", "خدمة العملاء — سيب رسالتك وهنرد عليك": "Customer service — leave your message and we will reply", "داخلي وخارجي بأعلى جودة خامات": "Interior & exterior, top-quality materials", "دخول": "Sign in", "دهانات وديكورات": "Paints & decor", "دوبلكس": "Duplex", "رابط العميل الخاص — ابعتهوله مع التسعيرة": "Client's private link — send it to them with the quote", "رابطك الخاص — احفظه": "Your private link — save it", "رجوع": "Back", "رجوع للطلبات": "Back to requests", "رد سريع على رسايلك": "Fast reply to your messages", "رسم يدوي بفنانين محترفين": "Hand-painted by professional artists", "رقم الموبايل (واتساب)": "Mobile number (WhatsApp)", "رقم دورك": "Your queue number", "سوبر لوكس": "Super lux", "شقة": "Apartment", "شقتك من المهندس مباشرة": "Your unit, directly from the engineer", "شقق، فيلل، دوبلكس، محلات ومكاتب": "Apartments, villas, duplexes, shops & offices", "شوف خدماتنا": "See our services", "عدد الحمامات": "Number of bathrooms", "عدد الحيطان / الأسطح المطلوبة": "Number of walls / surfaces needed", "عدد الغرف": "Number of rooms", "على الطوب الأحمر": "Red-brick shell", "غيّر المفتاح": "Change key", "فريق كلادينج على أعلى مستوى": "Top-level cladding crew", "فريق متخصص لكل بند من بنود التشطيب": "A specialized team for every finishing item", "فريقنا صنايعية محترفين ومتطورين —": "Our team are skilled, modern craftsmen —", "فيلا": "Villa", "قيد المراجعة": "Under review", "كلادينج واجهات": "Facade cladding", "كلمنا على واتساب": "Chat with us on WhatsApp", "لوحة المهندس حمادة": "Eng. Hamada's panel", "لوحة المهندس — دخول": "Engineer panel — sign in", "لوحة المهندس — طلبات التسعيرة": "Engineer panel — quote requests", "ليون فيوجن — اطلب تسعيرة تشطيبك": "Leon Fusion — get your finishing quote", "متابعة الطلب": "Track request", "محدش يقدر يشوف سعرك غيرك.": "No one can see your price but you.", "محل / مكتب": "Shop / Office", "مستوى التشطيب المطلوب": "Requested finishing level", "مش متأكد": "Not sure", "مفتاح الدخول": "Access key", "مفتاح الدخول الحالي ضعيف (أقل من ٨). غيّره من الكارت اللي تحت الأول، وبعدها هتشوف الطلبات.": "Your current access key is weak (under 8). Change it in the card below first, then you will see the requests.", "مقاس كل حيط (الطول × الارتفاع بالمتر)": "Size of each wall (length x height in meters)", "ملخص طلبك": "Your request summary", "منطقة الوحدة": "Unit district", "نص تشطيب": "Semi finish", "نصف تشطيب": "Semi-finished", "نوع الوحدة": "Unit type", "واتساب": "WhatsApp", "واجهة مبنى": "Building facade", "وصلت رسالتك، هنرد عليك قريب.": "Your message arrived; we will reply soon.", "وهو اللي بيحسب التكلفة بنفسه ويرد عليك.": "and he is the one who prices it himself and replies to you.", "وهيتواصل معاك على رقمك بأقرب وقت.": "and he will contact you on your number soon.", "١": "1", "٢": "2", "٣": "3", "٣+": "3+", "٤+": "4+", "• التسعير بيتم يدويًا على حسب حالة شقتك": "• Pricing is done manually based on your unit's state", "• متابعة حالة طلبك لحظة بلحظة": "• Track your request status live", "• من غير تسجيل ومن غير أي رسوم": "• No sign-up and no fees", "اسمك الكريم": "Your name", "اكتب رسالتك هنا...": "Write your message here...", "المفتاح الجديد": "New key", "المفتاح الحالي": "Current key", "رقم الموبايل": "Mobile number", "مثال: 120": "e.g. 120", "مثال: 60": "e.g. 60", "مثال: 3": "e.g. 3", "مثال: التجمع الخامس": "e.g. Fifth Settlement", "مثال: الدور التالت، فيه بلكونتين، عايز جبس بورد في الرسيبشن": "e.g. 3rd floor, two balconies, want gypsum board in the reception", "مثال: ٧٢٠٬٠٠٠ جنيه — تسليم خلال ٤ شهور": "e.g. 720,000 EGP — delivery within 4 months", "مثال:\nحيط ١: ٨ × ٣٫٥\nحيط ٢: ١٢ × ٤": "Example:\nWall 1: 8 x 3.5\nWall 2: 12 x 4", "مفتاح المهندس": "Engineer key", "ملاحظة للعميل (اختياري)": "Note for the client (optional)", "مثال: جدارية داخل الجامعة على حيط الكافتيريا، عايزها خلال شهر": "e.g. mural inside the university on the cafeteria wall, needed within a month", "جاري الإرسال...": "Sending...", "بيحصل الإرسال...": "Sending…", "اكتب اسمك": "Enter your name", "اكتب الاسم والرقم والرسالة": "Enter name, number and message", "اكتب التكلفة الأول": "Enter the price first", "اكتب رقم موبايل صحيح (11 رقم يبدأ بـ 01)": "Enter a valid mobile number (11 digits starting 01)", "اكتب عدد الحيطان ومقاس كل حيط": "Enter the number of walls and each wall's size", "اكتب مساحة الوحدة الأول": "Enter the unit area first", "اكتب مفتاح الدخول": "Enter the access key", "اكتب منطقة الوحدة": "Enter the unit district", "الجلسة خلصت. ارجع ادخل بالمفتاح تاني.": "Session expired. Sign in with the key again.", "الجلسة خلصت، ادخل بالمفتاح تاني": "Session expired, sign in with the key again", "الجلسة خلصت، ادخل تاني": "Session expired, sign in again", "الرابط ده مش صحيح أو مش بتاع طلب. اطلب الرابط من المهندس على واتساب.": "This link is invalid or not for a request. Ask the engineer for the link on WhatsApp.", "المفتاح الجديد لازم يكون ٨ حروف أو أرقام على الأقل": "The new key must be at least 8 letters or digits", "بيانات التواصل — خطوة ٣ من ٣": "Contact details — step 3 of 3", "تفاصيل التشطيب — خطوة ٢ من ٣": "Finishing details — step 2 of 3", "تم التسعير": "Priced", "تم الرد": "Replied", "طلب جديد": "New requests", "جديد": "New", "تسعير يدوي": "Manual quote", "تم تغيير المفتاح. ادخل بالمفتاح الجديد.": "Key changed. Sign in with the new key.", "حصل خطأ، جرب تاني": "Something went wrong, try again", "حصلت مشكلة في الإرسال. جرب تاني أو كلمنا واتساب.": "Sending failed. Try again or contact us on WhatsApp.", "حصلت مشكلة. جرب تاني.": "Something went wrong. Try again.", "قيد التسعير": "Being priced", "مشكلة في الاتصال، جرب تاني": "Connection problem, try again", "مفتاح غير صحيح": "Invalid key", "مفيش اتصال بالإنترنت أو السيرفر مش متاح. جرب تاني.": "No internet connection or the server is unavailable. Try again.", "مفيش اتصال. جرب تاني.": "No connection. Try again.", "مفيش رابط معاك. اطلب رابط تسعيرتك من المهندس على واتساب.": "You have no link. Ask the engineer for your quote link on WhatsApp.", "رقم دورك:": "Your number:", "إجمالي مساحة الأسطح بالمتر المربع (تقريبي)": "Total surface area in square meters (approx.)", "المساحة التقريبية بالمتر المربع": "Approximate area in square meters", "مكان المشروع": "Project location", "اوصف المطلوب (فكرة التصميم، الخامات، المواعيد...)": "Describe the work (design idea, materials, timeline...)", "لا توجد طلبات بعد.": "No requests yet.", "لا توجد طلبات في هذه الحالة. اضغط على المربع تاني لعرض الكل.": "No requests in this state. Tap the box again to show all.", "هيتولد أول ما تفتح قائمة الطلبات من جديد": "It will be generated when you reopen the request list", "أهلاً، معايا استفسار عن طلبي، رقم دوري ": "Hello, I have a question about my request, number ", "موبايل:": "Mobile:", "الخدمة:": "Service:", "الوحدة:": "Unit:", "العنوان:": "Address:", "الحالة:": "State:", "الغرف:": "Rooms:", "— الحمامات:": "— Baths:", "ملاحظات:": "Notes:", "الحالة الحالية:": "Current status:"};
+var I18N_REV={};for(var k in I18N){I18N_REV[I18N[k]]=k;}
+function lfT(s){return LF_LANG==='en'?(I18N[s]||s):s;}
+function lfWalk(map){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(!n.nodeValue||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    var p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;}});
+  var nodes=[],n;while((n=w.nextNode()))nodes.push(n);
+  nodes.forEach(function(nd){var t=nd.nodeValue.trim();var r=map[t];if(r!==undefined)nd.nodeValue=nd.nodeValue.replace(t,r);});
+  document.querySelectorAll('[placeholder]').forEach(function(el){var p=el.getAttribute('placeholder');if(p&&map[p])el.setAttribute('placeholder',map[p]);});
+}
+var LF_BUSY=false,LF_SCHED=false;
+function lfApply(){
+  document.documentElement.dir=LF_LANG==='en'?'ltr':'rtl';
+  document.documentElement.lang=LF_LANG;
+  LF_BUSY=true;try{lfWalk(LF_LANG==='en'?I18N:I18N_REV);}finally{LF_BUSY=false;}
+  var b=document.getElementById('lang-btn');if(b)b.textContent=LF_LANG==='en'?'عربي':'EN';
+}
+function lfToggle(){LF_LANG=LF_LANG==='en'?'ar':'en';try{localStorage.setItem('lf_lang',LF_LANG);}catch(e){}lfApply();}
+document.addEventListener('DOMContentLoaded',function(){
+  if(LF_LANG==='en')lfApply();else{var b=document.getElementById('lang-btn');if(b)b.textContent='EN';}
+  var mo=new MutationObserver(function(){
+    if(LF_LANG!=='en'||LF_BUSY||LF_SCHED)return;
+    LF_SCHED=true;
+    setTimeout(function(){LF_SCHED=false;if(LF_LANG==='en'&&!LF_BUSY){LF_BUSY=true;try{lfWalk(I18N);}finally{LF_BUSY=false;}}},30);
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
+});
+</script>
 </body>
 
 </html>
